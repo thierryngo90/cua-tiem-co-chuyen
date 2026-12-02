@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Cửa tiệm có chuyện</title>
+  <style>
+    :root {
+      font: 17px/1.55 system-ui, sans-serif;
+      color: #29231e;
+      background: #f4eee5;
+      --paper: #fffdf8;
+      --border: #d6c8b8;
+      --accent: #713e2b;
+      --muted: #62564c;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 39rem; margin: 0 auto; padding: 1.15rem 0.9rem 2.5rem; }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2, h3 { line-height: 1.25; }
+    h1 { padding-bottom: 0.85rem; border-bottom: 1px solid var(--border); font-size: 1.65rem; }
+    h2 { font-size: 1.45rem; }
+    h3 { font-size: 1.05rem; }
+    p + p { margin-top: 0.5rem; }
+    #screen > * + *, footer > * + * { margin-top: 0.8rem; }
+    .card { padding: 0.8rem 0.9rem; background: var(--paper); border: 1px solid var(--border); border-radius: 0.65rem; }
+    .card > :is(h2, h3) + * { margin-top: 0.45rem; }
+    .small { color: var(--muted); font-size: 0.92rem; }
+    .morning { margin-top: 0.65rem; padding-top: 0.65rem; border-top: 1px solid var(--border); }
+    .options { display: grid; gap: 0.55rem; }
+    .person .small { margin-bottom: 0.5rem; }
+    .dialogue { margin-top: 0.55rem; padding-left: 0.7rem; border-left: 3px solid #b57c62; scroll-margin-top: 0.7rem; }
+    .dialogue h3 { margin-bottom: 0.25rem; }
+
+    button, textarea { font: inherit; }
+    button {
+      display: block;
+      min-height: 46px;
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid #a79380;
+      border-radius: 0.45rem;
+      color: inherit;
+      background: var(--paper);
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    button:hover { background: #f5ebdf; }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); text-align: center; font-weight: 650; }
+    button.primary:hover { background: #5b2e1d; }
+    :focus-visible { outline: 3px solid #1b634d; outline-offset: 3px; }
+
+    label, legend { font-weight: 600; }
+    fieldset { margin: 0.7rem 0; padding: 0; border: 0; min-inline-size: 0; }
+    .radios { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+    .radios label { display: flex; min-height: 44px; align-items: center; gap: 0.25rem; padding: 0 0.25rem; font-weight: 400; }
+    input { accent-color: var(--accent); }
+    textarea { display: block; width: 100%; min-height: 5rem; margin-top: 0.35rem; padding: 0.45rem; border: 1px solid #a79380; border-radius: 0.35rem; background: var(--paper); color: inherit; }
+    footer { margin-top: 0.8rem; }
+    [hidden], #copy-status:empty { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Cửa tiệm có chuyện</h1>
+    <section id="screen">
+      <p class="card">Hãy giữ <code>story.js</code> cùng thư mục với <code>index.html</code> để mở game.</p>
+    </section>
+    <footer>
+      <button id="copy" hidden>Copy kết quả</button>
+      <p id="copy-status" class="small" role="status"></p>
+      <textarea id="copy-text" aria-label="Đoạn kết quả để sao chép" readonly hidden></textarea>
+      <p id="storage-warning" class="small" role="status" hidden>Trình duyệt đang chặn lưu kết quả. Hãy copy kết quả trước khi đóng trang.</p>
+    </footer>
+  </main>
+
+  <script src="story.js"></script>
+  <script id="game-rules">
+    globalThis.Game = (() => {
+      const questionLimit = 4;
+      const start = () => ({ day: 1, asked: [], decisions: [], state: null, ending: null });
+      const isAsking = game => game.asked.length < questionLimit;
+
+      function moves(game) {
+        if (game.ending) return [];
+        const day = Story.days[game.day];
+        return isAsking(game) ? day.questions.filter(question => !game.asked.includes(question.id)) : day.decisions;
+      }
+
+      function applyFirstDecision(effects) {
+        const state = {
+          trust: { tu: 0, hau: 0, lien: 0 },
+          relations: { tuHau: 0, tuLien: 0, hauLien: 0 },
+          credit: { tu: true, hau: true, lien: true },
+        };
+        for (const group of ["trust", "relations"]) {
+          for (const [key, change] of Object.entries(effects[group] ?? {})) state[group][key] += change;
+        }
+        Object.assign(state.credit, effects.credit);
+        return state;
+      }
+
+      function endingFor(state, decision) {
+        switch (decision) {
+          case "settle-openly":
+            if (!state.credit.hau) return "hau-returns";
+            return state.trust.tu < 0 ? "tu-leaves" : "same-table";
+          case "settle-privately":
+            return state.relations.hauLien < -1 ? "rumor-lingers" : "quiet-repair";
+          case "close-ledger":
+            return "closed-ledger";
+          default:
+            throw new Error(`Thiếu kết thúc cho lựa chọn ${decision}`);
+        }
+      }
+
+      function choose(game, id) {
+        const choice = moves(game).find(move => move.id === id);
+        if (!choice) throw new Error(`Lựa chọn không hợp lệ: ${id}`);
+        if (isAsking(game)) return { ...game, asked: [...game.asked, id] };
+        const decisions = [...game.decisions, id];
+        if (game.day === 1) {
+          return { day: 2, asked: [], decisions, state: applyFirstDecision(choice.effects), ending: null };
+        }
+        return { ...game, decisions, ending: endingFor(game.state, id) };
+      }
+
+      function reply(question) {
+        const { fact, value } = question.claim;
+        return Story.facts[fact].versions[value][question.person];
+      }
+
+      function morning({ trust, relations, credit }) {
+        const text = Story.morning;
+        const lines = [];
+        for (const [person, value] of Object.entries(trust)) {
+          if (value) lines.push(text.trust[person][value > 0 ? "positive" : "negative"]);
+        }
+        if (relations.tuHau > 0) lines.push(text.relations.tuHau.positive);
+        if (relations.tuLien < 0) lines.push(text.relations.tuLien.negative);
+        if (relations.hauLien < 0) {
+          lines.push(text.relations.hauLien[relations.hauLien < -1 ? "strained" : "negative"]);
+        }
+        lines.push(text.credit[credit.hau ? "active" : "suspended"]);
+        return lines;
+      }
+
+      function bulletin(game) {
+        return game.decisions.map((id, index) => Story.days[index + 1].decisions.find(choice => choice.id === id).bulletin);
+      }
+
+      return { questionLimit, start, isAsking, moves, choose, reply, morning, bulletin };
+    })();
+  </script>
+  <script>
+    (() => {
+      if (!globalThis.Story) return;
+
+      const storageKey = "cua-tiem-co-chuyen.v1";
+      const replayQuestion = "Bạn có muốn chơi lại để thử cách khác không?";
+      const shareQuestion = "Bạn có muốn gửi game này cho bạn bè không? Vì sao?";
+      const screen = document.querySelector("#screen");
+      const copyButton = document.querySelector("#copy");
+      const copyText = document.querySelector("#copy-text");
+      const copyStatus = document.querySelector("#copy-status");
+      const storageWarning = document.querySelector("#storage-warning");
+      let stats = { started: 0, completed: 0, replays: 0, runs: [], answers: { replay: "", share: "" } };
+      let storageAvailable = true;
+      let game;
+      let runIndex;
+      let showSurvey = false;
+
+      function readStats() {
+        if (!storageAvailable) return stats;
+        try {
+          const saved = localStorage.getItem(storageKey);
+          if (saved) stats = JSON.parse(saved);
+        } catch {
+          storageAvailable = false;
+          storageWarning.hidden = false;
+        }
+        return stats;
+      }
+
+      function saveStats() {
+        if (!storageAvailable) return;
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(stats));
+        } catch {
+          storageAvailable = false;
+          storageWarning.hidden = false;
+        }
+      }
+
+      function element(tag, text, className) {
+        const node = document.createElement(tag);
+        if (text) node.textContent = text;
+        if (className) node.className = className;
+        return node;
+      }
+
+      function button(label, onClick, className) {
+        const node = element("button", label, className);
+        node.type = "button";
+        node.addEventListener("click", onClick);
+        return node;
+      }
+
+      function focus(node) {
+        node.tabIndex = -1;
+        node.focus({ preventScroll: true });
+        node.scrollIntoView({ block: "start" });
+      }
+
+      function clearCopyMessage() {
+        copyStatus.textContent = "";
+        copyText.hidden = true;
+      }
+
+      function showOpening() {
+        const card = element("div", "", "card");
+        card.append(
+          element("p", Story.opening),
+          element("p", "Mỗi ngày bạn được hỏi 4 câu, rồi chọn cách xử lý. Một ván khoảng 3–5 phút.", "small"),
+        );
+        screen.replaceChildren(card, button("Mở cửa tiệm", () => begin(false), "primary"));
+        copyButton.hidden = readStats().completed === 0;
+      }
+
+      function begin(replay) {
+        readStats();
+        runIndex = stats.runs.length;
+        stats.started++;
+        if (replay) stats.replays++;
+        stats.runs.push({ decisions: [], completed: false });
+        saveStats();
+        game = Game.start();
+        showSurvey = false;
+        clearCopyMessage();
+        showDay();
+      }
+
+      function play(id) {
+        const wasAsking = Game.isAsking(game);
+        game = Game.choose(game, id);
+        if (wasAsking) {
+          showDay(id);
+          return;
+        }
+
+        readStats();
+        stats.runs[runIndex].decisions = game.decisions;
+        if (game.ending) {
+          showSurvey = stats.completed === 0;
+          stats.completed++;
+          stats.runs[runIndex].completed = true;
+        }
+        saveStats();
+
+        if (game.ending) showEnding();
+        else showDay();
+      }
+
+      function showDay(latest) {
+        const day = Story.days[game.day];
+        const heading = element("h2", day.title);
+        const progress = element("p", `Ngày ${game.day}/2`, "small");
+        const scene = element("div", "", "card");
+        scene.append(heading, element("p", day.scene));
+        if (game.day === 2) {
+          const morning = element("p", Game.morning(game.state).join(" "), "morning");
+          scene.append(morning);
+        }
+        screen.replaceChildren(progress, scene);
+
+        let latestReply;
+        if (game.asked.length) {
+          const dialogue = element("section", "", "card");
+          dialogue.setAttribute("aria-label", "Cuộc trò chuyện hôm nay");
+          for (const id of game.asked) {
+            const question = day.questions.find(item => item.id === id);
+            const exchange = element("div", "", "dialogue");
+            exchange.append(
+              element("p", `Bạn hỏi: ${question.label}`, "small"),
+              element("h3", Story.people[question.person].name),
+              element("p", Game.reply(question)),
+            );
+            dialogue.append(exchange);
+            if (id === latest) latestReply = exchange;
+          }
+          screen.append(dialogue);
+        }
+
+        const choices = element("section");
+        choices.setAttribute("aria-labelledby", "choice-heading");
+        const asking = Game.isAsking(game);
+        const count = Game.questionLimit - game.asked.length;
+        const prompt = element("h3", asking ? `Còn ${count} lượt hỏi` : "Bạn xử lý sao?");
+        prompt.id = "choice-heading";
+        prompt.style.marginBottom = "0.55rem";
+        choices.append(prompt);
+        const options = element("div", "", "options");
+        const moves = Game.moves(game);
+        if (asking) {
+          for (const [id, person] of Object.entries(Story.people)) {
+            const questions = moves.filter(question => question.person === id);
+            if (!questions.length) continue;
+            const group = element("div", "", "card person");
+            group.append(element("h3", person.name), element("p", person.description, "small"));
+            const buttons = element("div", "", "options");
+            for (const question of questions) buttons.append(button(question.label, () => play(question.id)));
+            group.append(buttons);
+            options.append(group);
+          }
+        } else {
+          for (const choice of moves) options.append(button(choice.label, () => play(choice.id)));
+        }
+        choices.append(options);
+        screen.append(choices);
+        focus(latestReply ?? heading);
+      }
+
+      function survey() {
+        const card = element("section", "", "card");
+        card.append(element("h3", "Hai câu sau ván đầu"));
+        const field = element("fieldset");
+        field.append(element("legend", replayQuestion));
+        const radios = element("div", "", "radios");
+        for (const answer of ["Có", "Không"]) {
+          const label = element("label");
+          const input = element("input");
+          input.type = "radio";
+          input.name = "replay";
+          input.value = answer;
+          input.checked = stats.answers.replay === answer;
+          input.addEventListener("change", () => saveAnswer("replay", answer));
+          label.append(input, answer);
+          radios.append(label);
+        }
+        field.append(radios);
+        const label = element("label", shareQuestion);
+        label.htmlFor = "share-answer";
+        const answer = element("textarea");
+        answer.id = "share-answer";
+        answer.rows = 2;
+        answer.value = stats.answers.share;
+        answer.addEventListener("input", () => saveAnswer("share", answer.value));
+        card.append(field, label, answer);
+        return card;
+      }
+
+      function saveAnswer(key, value) {
+        readStats().answers[key] = value;
+        saveStats();
+        clearCopyMessage();
+      }
+
+      function showEnding() {
+        const ending = Story.endings[game.ending];
+        const title = element("h2", ending.title);
+        const card = element("article", "", "card");
+        card.append(title, element("h3", "Bản tin của tiệm"));
+        for (const line of [...Game.bulletin(game), ending.line]) card.append(element("p", line));
+        screen.replaceChildren(card, button("Chơi lại, thử cách khác", () => begin(true), "primary"));
+        if (showSurvey) screen.append(survey());
+        copyButton.hidden = false;
+        focus(title);
+      }
+
+      function summary() {
+        const { started, completed, replays, answers } = readStats();
+        return [
+          "Cửa tiệm có chuyện",
+          `Đã bắt đầu ${started} ván, chơi hết ${completed} ván, bấm chơi lại ${replays} lần.`,
+          `${replayQuestion} ${answers.replay || "Chưa trả lời"}`,
+          `${shareQuestion} ${answers.share.trim() || "Chưa trả lời"}`,
+        ].join("\n");
+      }
+
+      copyButton.addEventListener("click", async () => {
+        const value = summary();
+        let copied = false;
+        try {
+          await navigator.clipboard.writeText(value);
+          copied = true;
+        } catch {
+          copyText.value = value;
+          copyText.hidden = false;
+          copyText.focus();
+          copyText.select();
+          try { copied = document.execCommand("copy"); } catch { copied = false; }
+        }
+        copyText.hidden = copied;
+        copyStatus.textContent = copied
+          ? "Đã copy. Bạn có thể dán kết quả vào Zalo."
+          : "Hãy chọn và sao chép đoạn kết quả bên dưới, rồi dán vào Zalo.";
+        if (copied) copyButton.focus({ preventScroll: true });
+      });
+
+      showOpening();
+    })();
+  </script>
+</body>
+</html>
