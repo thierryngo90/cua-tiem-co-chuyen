@@ -4,196 +4,240 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Cửa tiệm có chuyện</title>
+  <title></title>
   <style>
     :root {
-      font: 17px/1.55 system-ui, sans-serif;
-      color: #29231e;
-      background: #f4eee5;
-      --paper: #fffdf8;
-      --border: #d6c8b8;
-      --accent: #713e2b;
-      --muted: #62564c;
+      font: 18px/1.5 system-ui, sans-serif;
+      color: #21352b;
+      background: #faf5e9;
+      scroll-padding-top: var(--hud-height, 10rem);
+      --paper: #fffcf5;
+      --green: #23523e;
+      --green-dark: #143c2c;
+      --muted: #4e6055;
+      --border: #d8ccb5;
     }
 
     * { box-sizing: border-box; }
     body { margin: 0; }
-    main { max-width: 39rem; margin: 0 auto; padding: 1.15rem 0.9rem 2.5rem; }
-    h1, h2, h3, p { margin: 0; }
-    h1, h2, h3 { line-height: 1.25; }
-    h1 { padding-bottom: 0.85rem; border-bottom: 1px solid var(--border); font-size: 1.65rem; }
-    h2 { font-size: 1.45rem; }
-    h3 { font-size: 1.05rem; }
-    p + p { margin-top: 0.5rem; }
-    #screen > * + *, footer > * + * { margin-top: 0.8rem; }
-    .card { padding: 0.8rem 0.9rem; background: var(--paper); border: 1px solid var(--border); border-radius: 0.65rem; }
-    .card > :is(h2, h3) + * { margin-top: 0.45rem; }
-    .small { color: var(--muted); font-size: 0.92rem; }
-    .morning { margin-top: 0.65rem; padding-top: 0.65rem; border-top: 1px solid var(--border); }
-    .options { display: grid; gap: 0.55rem; }
-    .person .small { margin-bottom: 0.5rem; }
-    .dialogue { margin-top: 0.55rem; padding-left: 0.7rem; border-left: 3px solid #b57c62; scroll-margin-top: 0.7rem; }
-    .dialogue h3 { margin-bottom: 0.25rem; }
+    main { max-width: 38rem; margin-inline: auto; padding: 0 clamp(0.7rem, 4vw, 1.25rem) 2rem; }
+    h1, h2, p, ul { margin: 0; }
+    h1, h2 { line-height: 1.2; }
+    h1 { font-size: clamp(1.4rem, 5.8vw, 2.3rem); text-wrap: pretty; }
+    h2 { font-size: 1.28rem; }
+    .small { font-size: 0.88rem; color: var(--muted); }
+    .stack { display: grid; gap: 0.8rem; }
+    .card { padding: 0.85rem; background: var(--paper); border: 1px solid var(--border); border-radius: 0.8rem; }
+    .card > * + * { margin-top: 0.5rem; }
 
-    button, textarea { font: inherit; }
+    #hud {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      padding: 0.65rem 0 0.55rem;
+      margin-bottom: 0.45rem;
+      background: #faf5e9;
+      border-bottom: 1px solid var(--border);
+    }
+    .day-number { font-size: 0.82rem; font-weight: 750; color: var(--green); margin-bottom: 0.2rem; }
+    .hint { font-size: 0.87rem; margin-top: 0.3rem; }
+    .hearts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.32rem;
+      list-style: none;
+      padding: 0;
+      margin-top: 0.55rem;
+    }
+    .hearts li {
+      display: grid;
+      justify-items: center;
+      padding: 0.22rem;
+      background: #f1ead9;
+      border: 1px solid var(--border);
+      border-radius: 0.55rem;
+      font-size: 0.83rem;
+      font-weight: 700;
+    }
+    .heart-icons { font-size: 0.88rem; letter-spacing: 0.06em; }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    button, textarea, input { font: inherit; }
     button {
-      display: block;
-      min-height: 46px;
+      min-height: 3.15rem;
       width: 100%;
-      padding: 0.55rem 0.75rem;
-      border: 1px solid #a79380;
-      border-radius: 0.45rem;
-      color: inherit;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid #a69a82;
+      border-radius: 0.65rem;
       background: var(--paper);
+      color: inherit;
       text-align: left;
+      font-weight: 650;
       cursor: pointer;
       touch-action: manipulation;
     }
-    button:hover { background: #f5ebdf; }
-    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); text-align: center; font-weight: 650; }
-    button.primary:hover { background: #5b2e1d; }
-    :focus-visible { outline: 3px solid #1b634d; outline-offset: 3px; }
+    button:hover { background: #f2e8d4; }
+    button.primary { color: #fff; background: var(--green); border-color: var(--green); text-align: center; }
+    button.primary:hover { background: var(--green-dark); }
+    :focus-visible { outline: 3px solid #2f7457; outline-offset: 3px; }
+    .options { display: grid; gap: 0.55rem; margin-top: 0.6rem; }
+    .ask-note { margin-top: 0.35rem; }
+    .talk-rules { padding-left: 1.25rem; margin-top: 0.4rem; }
+    .person { padding: 0.35rem; border-radius: 0.75rem; background: #f1ead9; }
+    .person-description { display: block; font-weight: 400; }
+    .person button[aria-disabled="true"] { cursor: default; background: #f4f2e7; }
+    .person-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 0.5rem; }
+    .answered { font-size: 0.78rem; color: var(--green); }
+    .reply:not(:empty) { padding: 0.55rem 0.7rem 0.35rem; }
+    .truth { border-top: 0.28rem solid var(--green); }
+    .changes {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      padding: 0;
+      margin-top: 0.7rem;
+    }
+    .change { padding: 0.22rem 0.55rem; border-radius: 0.45rem; background: #e6efe6; font-weight: 700; }
+    .loss { background: #f8e5de; color: #7d2b24; }
+    .unlocked { font-weight: 750; color: var(--green); }
 
-    label, legend { font-weight: 600; }
+    label, legend { font-weight: 650; }
     fieldset { margin: 0.7rem 0; padding: 0; border: 0; min-inline-size: 0; }
-    .radios { display: flex; flex-wrap: wrap; gap: 0.8rem; }
-    .radios label { display: flex; min-height: 44px; align-items: center; gap: 0.25rem; padding: 0 0.25rem; font-weight: 400; }
-    input { accent-color: var(--accent); }
-    textarea { display: block; width: 100%; min-height: 5rem; margin-top: 0.35rem; padding: 0.45rem; border: 1px solid #a79380; border-radius: 0.35rem; background: var(--paper); color: inherit; }
+    .radios { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .radios label { display: flex; min-height: 44px; align-items: center; gap: 0.3rem; padding: 0 0.25rem; font-weight: 400; }
+    input { accent-color: var(--green); }
+    textarea { display: block; width: 100%; min-height: 4.5rem; margin-top: 0.35rem; padding: 0.5rem; border: 1px solid #a69a82; border-radius: 0.45rem; background: var(--paper); color: inherit; }
     footer { margin-top: 0.8rem; }
+    footer > * + * { margin-top: 0.5rem; }
     [hidden], #copy-status:empty { display: none; }
   </style>
 </head>
 <body>
   <main>
-    <h1>Cửa tiệm có chuyện</h1>
-    <section id="screen">
-      <p class="card">Hãy giữ <code>story.js</code> cùng thư mục với <code>index.html</code> để mở game.</p>
-    </section>
+    <header id="hud"></header>
+    <div id="screen" class="stack"></div>
     <footer>
-      <button id="copy" hidden>Copy kết quả</button>
+      <button id="copy" type="button" hidden></button>
       <p id="copy-status" class="small" role="status"></p>
-      <textarea id="copy-text" aria-label="Đoạn kết quả để sao chép" readonly hidden></textarea>
-      <p id="storage-warning" class="small" role="status" hidden>Trình duyệt đang chặn lưu kết quả. Hãy copy kết quả trước khi đóng trang.</p>
+      <textarea id="copy-text" rows="6" readonly hidden></textarea>
+      <p id="storage-warning" class="small" role="status" hidden></p>
     </footer>
   </main>
 
   <script src="story.js"></script>
   <script id="game-rules">
     globalThis.Game = (() => {
-      const questionLimit = 4;
-      const start = () => ({ day: 1, asked: [], decisions: [], state: null, ending: null });
-      const isAsking = game => game.asked.length < questionLimit;
+      const maxHearts = 3;
+      const days = Object.keys(Story.days).length;
+      const people = Object.keys(Story.people);
+      const initialHearts = Object.fromEntries(people.map(person => [person, 1]));
+      const start = () => ({ day: 1, hearts: initialHearts, replies: {}, decisions: [], result: null, ending: null });
 
-      function moves(game) {
-        if (game.ending) return [];
+      function ask(game, person) {
+        if (game.result || game.ending || !people.includes(person) || Object.hasOwn(game.replies, person)) return game;
         const day = Story.days[game.day];
-        return isAsking(game) ? day.questions.filter(question => !game.asked.includes(question.id)) : day.decisions;
-      }
-
-      function applyFirstDecision(effects) {
-        const state = {
-          trust: { tu: 0, hau: 0, lien: 0 },
-          relations: { tuHau: 0, tuLien: 0, hauLien: 0 },
-          credit: { tu: true, hau: true, lien: true },
-        };
-        for (const group of ["trust", "relations"]) {
-          for (const [key, change] of Object.entries(effects[group] ?? {})) state[group][key] += change;
+        let reply = day.claims[person];
+        if (game.day === 2) {
+          if (game.hearts[person] === 0) {
+            reply = { line: Story.ui.refused(Story.people[person].name) };
+          } else if (person === "lien" && game.hearts.lien === 1) {
+            reply = day.lienAtOneHeart;
+          }
         }
-        Object.assign(state.credit, effects.credit);
-        return state;
-      }
-
-      function endingFor(state, decision) {
-        switch (decision) {
-          case "settle-openly":
-            if (!state.credit.hau) return "hau-returns";
-            return state.trust.tu < 0 ? "tu-leaves" : "same-table";
-          case "settle-privately":
-            return state.relations.hauLien < -1 ? "rumor-lingers" : "quiet-repair";
-          case "close-ledger":
-            return "closed-ledger";
-          default:
-            throw new Error(`Thiếu kết thúc cho lựa chọn ${decision}`);
-        }
+        return { ...game, replies: { ...game.replies, [person]: reply } };
       }
 
       function choose(game, id) {
-        const choice = moves(game).find(move => move.id === id);
-        if (!choice) throw new Error(`Lựa chọn không hợp lệ: ${id}`);
-        if (isAsking(game)) return { ...game, asked: [...game.asked, id] };
-        const decisions = [...game.decisions, id];
-        if (game.day === 1) {
-          return { day: 2, asked: [], decisions, state: applyFirstDecision(choice.effects), ending: null };
+        if (game.result || game.ending) return game;
+        const decision = Story.days[game.day].decisions.find(choice => choice.id === id);
+        if (!decision) return game;
+
+        const hearts = { ...game.hearts };
+        const changes = {};
+        for (const [person, effect] of Object.entries(decision.hearts)) {
+          hearts[person] = Math.max(0, Math.min(maxHearts, hearts[person] + effect));
+          const change = hearts[person] - game.hearts[person];
+          if (change) changes[person] = change;
         }
-        return { ...game, decisions, ending: endingFor(game.state, id) };
+        return { ...game, hearts, decisions: [...game.decisions, id], result: { decision, changes } };
       }
 
-      function reply(question) {
-        const { fact, value } = question.claim;
-        return Story.facts[fact].versions[value][question.person];
-      }
-
-      function morning({ trust, relations, credit }) {
-        const text = Story.morning;
-        const lines = [];
-        for (const [person, value] of Object.entries(trust)) {
-          if (value) lines.push(text.trust[person][value > 0 ? "positive" : "negative"]);
+      function advance(game) {
+        if (!game.result) return game;
+        if (game.day < days) {
+          return { ...game, day: game.day + 1, replies: {}, result: null };
         }
-        if (relations.tuHau > 0) lines.push(text.relations.tuHau.positive);
-        if (relations.tuLien < 0) lines.push(text.relations.tuLien.negative);
-        if (relations.hauLien < 0) {
-          lines.push(text.relations.hauLien[relations.hauLien < -1 ? "strained" : "negative"]);
-        }
-        lines.push(text.credit[credit.hau ? "active" : "suspended"]);
-        return lines;
+        const total = Object.values(game.hearts).reduce((sum, count) => sum + count, 0);
+        const ending = Story.endings.find(item => total >= item.minHearts);
+        return { ...game, result: null, ending };
       }
 
-      function bulletin(game) {
-        return game.decisions.map((id, index) => Story.days[index + 1].decisions.find(choice => choice.id === id).bulletin);
-      }
-
-      return { questionLimit, start, isAsking, moves, choose, reply, morning, bulletin };
+      return { maxHearts, days, start, ask, choose, advance };
     })();
   </script>
   <script>
     (() => {
-      if (!globalThis.Story) return;
-
+      const { ui } = Story;
       const storageKey = "cua-tiem-co-chuyen.v1";
-      const replayQuestion = "Bạn có muốn chơi lại để thử cách khác không?";
-      const shareQuestion = "Bạn có muốn gửi game này cho bạn bè không? Vì sao?";
+      const hud = document.querySelector("#hud");
       const screen = document.querySelector("#screen");
       const copyButton = document.querySelector("#copy");
       const copyText = document.querySelector("#copy-text");
       const copyStatus = document.querySelector("#copy-status");
       const storageWarning = document.querySelector("#storage-warning");
-      let stats = { started: 0, completed: 0, replays: 0, runs: [], answers: { replay: "", share: "" } };
+      let stats = { started: 0, completed: 0, replays: 0, runs: [], unlocked: [], answers: { replay: "", share: "" } };
       let storageAvailable = true;
-      let game;
+      let game = Game.start();
       let runIndex;
-      let showSurvey = false;
+
+      document.title = Story.title;
+      copyButton.textContent = ui.copy;
+      copyText.setAttribute("aria-label", ui.copyLabel);
+      storageWarning.textContent = ui.storageWarning;
+      if (window.ResizeObserver) {
+        new ResizeObserver(() => {
+          document.documentElement.style.setProperty("--hud-height", `${hud.offsetHeight + 8}px`);
+        }).observe(hud);
+      }
+
+      function storageFailed() {
+        storageAvailable = false;
+        storageWarning.hidden = false;
+      }
 
       function readStats() {
-        if (!storageAvailable) return stats;
-        try {
-          const saved = localStorage.getItem(storageKey);
-          if (saved) stats = JSON.parse(saved);
-        } catch {
-          storageAvailable = false;
-          storageWarning.hidden = false;
+        if (storageAvailable) {
+          try {
+            const saved = JSON.parse(localStorage.getItem(storageKey));
+            if (saved) stats = { ...stats, ...saved };
+          } catch {
+            storageFailed();
+          }
         }
         return stats;
       }
 
       function saveStats() {
-        if (!storageAvailable) return;
-        try {
-          localStorage.setItem(storageKey, JSON.stringify(stats));
-        } catch {
-          storageAvailable = false;
-          storageWarning.hidden = false;
+        if (storageAvailable) {
+          try {
+            localStorage.setItem(storageKey, JSON.stringify(stats));
+          } catch {
+            storageFailed();
+          }
         }
+      }
+
+      function unlockedEndings() {
+        return Story.endings.filter(ending => stats.unlocked.includes(ending.id));
       }
 
       function element(tag, text, className) {
@@ -210,10 +254,44 @@
         return node;
       }
 
-      function focus(node) {
+      function focusAtTop(node) {
+        window.scrollTo(0, 0);
         node.tabIndex = -1;
         node.focus({ preventScroll: true });
-        node.scrollIntoView({ block: "start" });
+      }
+
+      function decorative(text, className) {
+        const node = element("span", text, className);
+        node.setAttribute("aria-hidden", "true");
+        return node;
+      }
+
+      function heartsBar() {
+        const bar = element("ul", "", "hearts");
+        bar.setAttribute("role", "list");
+        bar.setAttribute("aria-label", ui.relationships);
+        for (const [id, person] of Object.entries(Story.people)) {
+          const count = game.hearts[id];
+          const icons = ui.heart.repeat(count) + ui.emptyHeart.repeat(Game.maxHearts - count);
+          const item = element("li");
+          item.append(
+            element("span", `${person.icon} ${person.name}`),
+            decorative(icons, "heart-icons"),
+            element("span", ui.heartCount(count, Game.maxHearts), "visually-hidden"),
+          );
+          bar.append(item);
+        }
+        return bar;
+      }
+
+      function showHeader(day, title = Story.title) {
+        const heading = element("h1", day ? ui.goal(day.goal) : title);
+        hud.replaceChildren();
+        if (day) hud.append(element("p", ui.day(game.day, Game.days), "day-number"));
+        hud.append(heading);
+        if (day?.hint) hud.append(element("p", day.hint, "hint"));
+        hud.append(heartsBar());
+        return heading;
       }
 
       function clearCopyMessage() {
@@ -222,12 +300,11 @@
       }
 
       function showOpening() {
-        const card = element("div", "", "card");
-        card.append(
-          element("p", Story.opening),
-          element("p", "Mỗi ngày bạn được hỏi 4 câu, rồi chọn cách xử lý. Một ván khoảng 3–5 phút.", "small"),
-        );
-        screen.replaceChildren(card, button("Mở cửa tiệm", () => begin(false), "primary"));
+        const card = element("section", "", "card");
+        card.append(element("p", Story.opening));
+        for (const line of Story.instructions) card.append(element("p", line));
+        showHeader();
+        screen.replaceChildren(card, button(ui.begin, () => begin(false), "primary"));
         copyButton.hidden = readStats().completed === 0;
       }
 
@@ -239,98 +316,118 @@
         stats.runs.push({ decisions: [], completed: false });
         saveStats();
         game = Game.start();
-        showSurvey = false;
         clearCopyMessage();
         showDay();
       }
 
-      function play(id) {
-        const wasAsking = Game.isAsking(game);
-        game = Game.choose(game, id);
-        if (wasAsking) {
-          showDay(id);
-          return;
-        }
-
-        readStats();
-        stats.runs[runIndex].decisions = game.decisions;
-        if (game.ending) {
-          showSurvey = stats.completed === 0;
-          stats.completed++;
-          stats.runs[runIndex].completed = true;
-        }
-        saveStats();
-
-        if (game.ending) showEnding();
-        else showDay();
+      function personCard(id, person) {
+        const card = element("div", "", "person");
+        const label = element("span", "", "person-label");
+        const answered = element("span", "", "answered");
+        label.append(element("span", `${person.icon} ${person.name}`), answered);
+        const reply = element("p", "", "reply");
+        reply.id = `reply-${id}`;
+        reply.setAttribute("role", "status");
+        const askButton = button("", () => {
+          const next = Game.ask(game, id);
+          if (next === game) return;
+          game = next;
+          reply.textContent = game.replies[id].line;
+          answered.textContent = ui.answered;
+          askButton.setAttribute("aria-expanded", "true");
+          askButton.setAttribute("aria-disabled", "true");
+        });
+        askButton.setAttribute("aria-expanded", "false");
+        askButton.setAttribute("aria-controls", reply.id);
+        askButton.append(label, element("span", person.description, "small person-description"));
+        card.append(askButton, reply);
+        return card;
       }
 
-      function showDay(latest) {
+      function showDay() {
         const day = Story.days[game.day];
-        const heading = element("h2", day.title);
-        const progress = element("p", `Ngày ${game.day}/2`, "small");
-        const scene = element("div", "", "card");
-        scene.append(heading, element("p", day.scene));
-        if (game.day === 2) {
-          const morning = element("p", Game.morning(game.state).join(" "), "morning");
-          scene.append(morning);
+        const heading = showHeader(day);
+        const scene = element("p", day.scene, "card");
+        const people = element("section");
+        people.append(element("h2", ui.ask), element("p", ui.askOnce, "small ask-note"));
+        if (day.talkRules) {
+          const rules = element("ul", "", "small talk-rules");
+          for (const rule of day.talkRules) rules.append(element("li", rule));
+          people.append(rules);
         }
-        screen.replaceChildren(progress, scene);
+        const cards = element("div", "", "options");
+        for (const [id, person] of Object.entries(Story.people)) cards.append(personCard(id, person));
+        people.append(cards);
 
-        let latestReply;
-        if (game.asked.length) {
-          const dialogue = element("section", "", "card");
-          dialogue.setAttribute("aria-label", "Cuộc trò chuyện hôm nay");
-          for (const id of game.asked) {
-            const question = day.questions.find(item => item.id === id);
-            const exchange = element("div", "", "dialogue");
-            exchange.append(
-              element("p", `Bạn hỏi: ${question.label}`, "small"),
-              element("h3", Story.people[question.person].name),
-              element("p", Game.reply(question)),
-            );
-            dialogue.append(exchange);
-            if (id === latest) latestReply = exchange;
-          }
-          screen.append(dialogue);
+        const decisions = element("section");
+        decisions.append(element("h2", ui.decide));
+        const choices = element("div", "", "options");
+        for (const choice of day.decisions) {
+          choices.append(button(ui.choice(choice.id, choice.label), () => decide(choice.id)));
         }
+        decisions.append(choices);
+        screen.replaceChildren(scene, people, decisions);
+        focusAtTop(heading);
+      }
 
-        const choices = element("section");
-        choices.setAttribute("aria-labelledby", "choice-heading");
-        const asking = Game.isAsking(game);
-        const count = Game.questionLimit - game.asked.length;
-        const prompt = element("h3", asking ? `Còn ${count} lượt hỏi` : "Bạn xử lý sao?");
-        prompt.id = "choice-heading";
-        prompt.style.marginBottom = "0.55rem";
-        choices.append(prompt);
-        const options = element("div", "", "options");
-        const moves = Game.moves(game);
-        if (asking) {
-          for (const [id, person] of Object.entries(Story.people)) {
-            const questions = moves.filter(question => question.person === id);
-            if (!questions.length) continue;
-            const group = element("div", "", "card person");
-            group.append(element("h3", person.name), element("p", person.description, "small"));
-            const buttons = element("div", "", "options");
-            for (const question of questions) buttons.append(button(question.label, () => play(question.id)));
-            group.append(buttons);
-            options.append(group);
+      function decide(id) {
+        const next = Game.choose(game, id);
+        if (next === game) return;
+        game = next;
+        readStats().runs[runIndex].decisions = game.decisions;
+        saveStats();
+        showTruth();
+      }
+
+      function showTruth() {
+        const day = Story.days[game.day];
+        showHeader(day);
+        const title = element("h2", ui.truth);
+        const card = element("section", "", "card truth");
+        card.append(title, element("p", day.truth), element("p", game.result.decision.feedback));
+        const changes = Object.entries(game.result.changes);
+        if (changes.length) {
+          const list = element("ul", "", "changes");
+          list.setAttribute("role", "list");
+          for (const [id, change] of changes) {
+            const { name } = Story.people[id];
+            list.append(change > 0
+              ? element("li", ui.heartGain(name, change), "change")
+              : element("li", ui.heartLoss(name, -change), "change loss"));
           }
+          card.append(list);
         } else {
-          for (const choice of moves) options.append(button(choice.label, () => play(choice.id)));
+          card.append(element("p", ui.unchanged, "small"));
         }
-        choices.append(options);
-        screen.append(choices);
-        focus(latestReply ?? heading);
+        const label = game.day < Game.days ? ui.nextDay : ui.finish;
+        screen.replaceChildren(card, button(label, advance, "primary"));
+        focusAtTop(title);
+      }
+
+      function advance() {
+        const next = Game.advance(game);
+        if (next === game) return;
+        game = next;
+        if (!game.ending) {
+          showDay();
+          return;
+        }
+        readStats();
+        const first = stats.completed === 0;
+        stats.completed++;
+        stats.runs[runIndex].completed = true;
+        if (!stats.unlocked.includes(game.ending.id)) stats.unlocked.push(game.ending.id);
+        saveStats();
+        showEnding(first);
       }
 
       function survey() {
         const card = element("section", "", "card");
-        card.append(element("h3", "Hai câu sau ván đầu"));
+        card.append(element("h2", ui.survey.title));
         const field = element("fieldset");
-        field.append(element("legend", replayQuestion));
+        field.append(element("legend", ui.survey.replay));
         const radios = element("div", "", "radios");
-        for (const answer of ["Có", "Không"]) {
+        for (const answer of ui.survey.options) {
           const label = element("label");
           const input = element("input");
           input.type = "radio";
@@ -342,7 +439,7 @@
           radios.append(label);
         }
         field.append(radios);
-        const label = element("label", shareQuestion);
+        const label = element("label", ui.survey.share);
         label.htmlFor = "share-answer";
         const answer = element("textarea");
         answer.id = "share-answer";
@@ -359,25 +456,30 @@
         clearCopyMessage();
       }
 
-      function showEnding() {
-        const ending = Story.endings[game.ending];
-        const title = element("h2", ending.title);
-        const card = element("article", "", "card");
-        card.append(title, element("h3", "Bản tin của tiệm"));
-        for (const line of [...Game.bulletin(game), ending.line]) card.append(element("p", line));
-        screen.replaceChildren(card, button("Chơi lại, thử cách khác", () => begin(true), "primary"));
-        if (showSurvey) screen.append(survey());
+      function showEnding(first) {
+        const title = showHeader(null, game.ending.title);
+        const card = element("section", "", "card");
+        card.append(
+          element("p", game.ending.line),
+          element("p", ui.unlocked(unlockedEndings().length, Story.endings.length), "unlocked"),
+        );
+        screen.replaceChildren(card, button(ui.replay, () => begin(true), "primary"));
+        if (first) screen.append(survey());
         copyButton.hidden = false;
-        focus(title);
+        focusAtTop(title);
       }
 
       function summary() {
         const { started, completed, replays, answers } = readStats();
+        const endings = unlockedEndings();
         return [
-          "Cửa tiệm có chuyện",
-          `Đã bắt đầu ${started} ván, chơi hết ${completed} ván, bấm chơi lại ${replays} lần.`,
-          `${replayQuestion} ${answers.replay || "Chưa trả lời"}`,
-          `${shareQuestion} ${answers.share.trim() || "Chưa trả lời"}`,
+          Story.title,
+          ui.runCounts(started, completed, replays),
+          ui.reportAnswer(ui.survey.replay, answers.replay || ui.survey.unanswered),
+          ui.reportAnswer(ui.survey.share, answers.share.trim() || ui.survey.unanswered),
+          ui.unlocked(endings.length, Story.endings.length),
+          ui.reportEndings,
+          ...(endings.length ? endings.map(ending => ending.title) : [ui.noEndings]),
         ].join("\n");
       }
 
@@ -395,9 +497,7 @@
           try { copied = document.execCommand("copy"); } catch { copied = false; }
         }
         copyText.hidden = copied;
-        copyStatus.textContent = copied
-          ? "Đã copy. Bạn có thể dán kết quả vào Zalo."
-          : "Hãy chọn và sao chép đoạn kết quả bên dưới, rồi dán vào Zalo.";
+        copyStatus.textContent = copied ? ui.copied : ui.copyManually;
         if (copied) copyButton.focus({ preventScroll: true });
       });
 

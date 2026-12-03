@@ -2,18 +2,20 @@
 
 ## Chơi
 
-Mở `index.html` bằng trình duyệt. Giữ `story.js` cùng thư mục. Mỗi ngày chọn bốn câu hỏi, rồi chọn cách xử lý. Hết hai ngày, đọc **Bản tin của tiệm**. Màn kết ván đầu có hai câu hỏi. Có thể trả lời ngay hoặc bấm **Chơi lại, thử cách khác** nếu muốn chơi thêm.
+Mở `index.html` bằng trình duyệt, để `story.js` trong cùng thư mục. Trò chơi chạy trực tiếp và chơi được khi ngắt mạng.
 
-Số lượt và quyết định được lưu trong trình duyệt. Dùng cùng trình duyệt và giữ nguyên vị trí tệp khi chơi tiếp. Sau ván đầu, nút **Copy kết quả** vẫn dùng được trong các ván sau.
+Mỗi ngày, đọc mục tiêu ở đầu màn hình. Bấm vào từng nhân vật để nghe lời khai rồi chọn cách xử lý. Bạn có thể hỏi cả ba người, mỗi người một lần trong ngày. Thẻ **Sự thật** hiện sau mỗi quyết định và cho biết tim của ai vừa thay đổi.
 
-## Sửa lời thoại
+Sau hai ngày, tổng tim quyết định kết thúc. Màn cuối cho biết bạn đã mở bao nhiêu trong bốn kết thúc. Ván đầu có hai câu khảo sát. Nút **Copy kết quả** lấy số ván đã bắt đầu, số ván đã chơi hết, số lần bấm chơi lại, câu trả lời khảo sát và tên các kết thúc đã mở. Các dữ liệu này được lưu trong trình duyệt. Hãy chơi tiếp bằng cùng trình duyệt và giữ nguyên vị trí tệp.
 
-Mở `story.js` bằng trình soạn thảo văn bản và lưu dưới dạng UTF-8. Tìm câu hỏi trong `days` và câu trả lời trong `facts` → `versions`. Sửa chữ bên trong dấu ngoặc kép, giữ nguyên tên mục và mã. `truth` chọn phiên bản sự thật. Câu trả lời cố ý kể khác sự thật phải có `lie: true` tại `claim` tương ứng. Nếu chỉ sửa câu chữ, hãy giữ nguyên ý của phiên bản đang sửa.
+## Sửa nội dung
+
+Mở `story.js` và lưu tệp dưới dạng UTF-8. Lời thoại ở `days`, lời kết ở `endings`, nhãn nút và các dòng giao diện ở `ui`. Khi sửa lời khai, giữ đúng ý của `fact` và `value`. Nếu lời khai cố ý sai với sự thật trong `facts`, gắn `lie: true`.
 
 ## Kiểm tra
 
-Mở PowerShell trong thư mục này và chạy `node check.js`. Script dùng luật chơi trong `index.html` để duyệt mọi thứ tự hỏi và mọi cặp quyết định, rồi đối chiếu mã lời khai với sự thật đã khai báo. Đọc lại câu chữ sau khi sửa để chắc lời thoại vẫn đúng ý của phiên bản.
+Mở PowerShell trong thư mục này và chạy `node check.js`. Script chạy cả 16 cặp quyết định bằng luật trong `index.html`, kiểm tra lời khai và thay đổi tim, rồi in số tổ hợp mở được từng kết thúc.
 
 ## Gửi cho người thử
 
-Gửi `index.html` và `story.js` chung một tệp ZIP qua Zalo. Người thử giải nén rồi mở `index.html` bằng trình duyệt. Nếu điện thoại chỉ mở bản xem trước hoặc không đọc được tệp đi kèm, thử mở trên máy tính. Khi chơi xong theo ý mình, người thử bấm **Copy kết quả** và dán đoạn tóm tắt gửi lại qua Zalo.
+Nén `index.html` và `story.js` chung một tệp ZIP. Người thử giải nén rồi mở `index.html` bằng trình duyệt. Nếu điện thoại chỉ hiện bản xem trước, thử mở trên máy tính. Khi chơi xong, người thử bấm **Copy kết quả** và có thể dán kết quả vào Zalo.
